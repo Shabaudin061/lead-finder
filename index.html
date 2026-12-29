@@ -146,6 +146,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:600}
       <button class="ghost small" id="clearBtn">🗑 Sab hatao</button>
     </div>
     <div class="tabs"><button id="tList" class="on">📋 List</button><button id="tMap">🗺 Map</button></div>
+    <div class="hint" id="hiddenNote"></div>
     <div id="list"></div>
     <button class="ghost more" id="moreBtn" style="display:none">Aur dikhao</button>
     <div id="map"></div>
@@ -327,6 +328,7 @@ function updateLinks() {
     const s = [
       ['Google Maps', `https://www.google.com/maps/search/${enc(c + ' near ' + pin)}`],
       ['Justdial', `https://www.justdial.com/${enc(slug(city || pin))}/${enc(slug(c))}`],
+      ['Justdial (Google se)', `https://www.google.com/search?q=${enc(c + ' ' + (city || '') + ' ' + pin + ' site:justdial.com')}`],
       ['IndiaMART', `https://dir.indiamart.com/search.mp?ss=${enc(c)}&cq=${enc(city || pin)}`],
       ['Sulekha', `https://www.google.com/search?q=${enc(c + ' ' + (city || pin) + ' site:sulekha.com')}`],
       ['Google', `https://www.google.com/search?q=${enc(c + ' near ' + pin + ' contact number')}`]
@@ -384,7 +386,7 @@ async function run() {
       const m = String(e.message || e);
       notes.push('Google: ' + (/quota|exhaust|RESOURCE/i.test(m) ? 'free limit khatam' : /referer|API key|PERMISSION|denied/i.test(m) ? 'API key / restriction galat' : m));
     }
-  } else if ($('srcG').checked) notes.push('Google skip hua (API key nahi hai)');
+  } else if ($('srcG').checked) notes.push('Google Maps ka data nahi aaya: Settings me API key daalo, ya upar wale Google Maps / Justdial link kholo');
 
   // OpenStreetMap
   if (useO) {
@@ -397,6 +399,8 @@ async function run() {
       } catch (e) { notes.push('OpenStreetMap busy hai, thodi der baad try karo'); }
     }
   }
+  // Free data often has no phone number: do not hide every lead behind the phone filter
+  if (leads.length && !filtered().length) $('fPhone').value = 'all';
   save(); render(); progress(100);
   setTimeout(() => $('bar').style.display = 'none', 800);
   status(`✓ Ho gaya: ${added} naye leads mile.` + (notes.length ? ' ⚠ ' + notes.join(' · ') : ''), notes.length && !added);
@@ -416,16 +420,21 @@ function gridPoints(pd, r, deep) {
   return pts;
 }
 
+// Too common to search by: they would match almost any shop
+const GENERIC = /^(technicians?|shops?|stores?|repairs?|services?|cent(er|re)s?|dealers?|near|and|the)$/i;
 async function overpass(cats, pd, rKm) {
-  const parts = []; const R = Math.round(rKm * 1000); const around = `(around:${R},${pd.lat},${pd.lng})`;
+  const parts = []; const R = Math.round(rKm * 1000); const around = `(around:${R},${pd.lat},${pd.lng})(area.in)`;
   cats.forEach(c => {
-    let tags = [], rx = c.split(/\s+/).filter(w => w.length > 2).map(w => w.replace(/[^\w]/g, '')).join('|') || c;
-    OSM_MAP.forEach(([re, t, n]) => { if (re.test(c)) { tags = tags.concat(t); rx += '|' + n; } });
+    let tags = [], words = c.split(/\s+/).map(w => w.replace(/[^\w]/g, '')).filter(w => w.length > 2 && !GENERIC.test(w));
+    OSM_MAP.forEach(([re, t, n]) => { if (re.test(c)) { tags = tags.concat(t); words = words.concat(n.split('|')); } });
+    if (!words.length) words = [c.replace(/[^\w ]/g, '')];
+    // Match whole words, so "RO" does not find "Petrol" or "Rohit". Longer words may have an ending (plumb -> plumber).
+    const rx = [...new Set(words)].map(w => `(^|[^a-z])${w}` + (w.length <= 3 ? '([^a-z]|$)' : '')).join('|');
     tags.forEach(t => { const [k, v] = t.split('='); parts.push(`nwr["${k}"="${v}"]${around};`); });
     parts.push(`nwr["name"~"${rx.replace(/"/g, '')}",i]["shop"]${around};`, `nwr["name"~"${rx.replace(/"/g, '')}",i]["craft"]${around};`,
                `nwr["name"~"${rx.replace(/"/g, '')}",i]["amenity"]${around};`, `nwr["name"~"${rx.replace(/"/g, '')}",i]["office"]${around};`);
   });
-  const q = `[out:json][timeout:40];(${parts.join('')});out center tags 400;`;
+  const q = `[out:json][timeout:40];area["ISO3166-1"="IN"][admin_level=2]->.in;(${parts.join('')});out center tags 400;`;
   const hosts = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
   for (const h of hosts) {
     try {
@@ -490,7 +499,7 @@ function render() {
   $('sPhone').textContent = leads.filter(l => digits(l.phone).length >= 8).length;
   $('sMob').textContent = leads.filter(l => waNumber(l)).length;
   $('sInt').textContent = leads.filter(l => crm[l.id] && crm[l.id].s === 'interested').length;
-  const rows = filtered();
+  const rows = filtered(), hidden = leads.length - rows.length;
   const ST = { new: 'Naya', called: 'Call kiya', interested: 'Interested', no: 'Mana kiya' };
   $('list').innerHTML = rows.slice(0, shown).map((l, i) => {
     const c = crm[l.id] || {}, st = c.s || 'new', wa = waNumber(l);
@@ -511,6 +520,7 @@ function render() {
       <textarea data-id="${esc(l.id)}" placeholder="Note likho (jaise: kal call karna)">${esc(c.note || '')}</textarea>
     </div></div>`;
   }).join('') || '<p class="hint">Is filter me koi lead nahi. Filter badal ke dekho.</p>';
+  $('hiddenNote').textContent = hidden ? `${hidden} leads filter ki wajah se chhupe hain. "Sab dikhao" chuno to dikhenge.` : '';
   $('moreBtn').style.display = rows.length > shown ? '' : 'none';
   $('moreBtn').textContent = `Aur dikhao (${rows.length - shown} baaki)`;
   if (map && $('map').style.display !== 'none') drawMap(rows);
