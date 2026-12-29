@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead Finder — Pincode se Leads</title>
+<meta name="description" content="Category aur pincode daalo, aas-paas ki dukaanon ke naam, phone aur address pao. Call, WhatsApp, Excel aur contacts export.">
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#0b1220;--card:#131c2e;--card2:#0e1626;--line:#24304a;--ink:#e8eef8;--mute:#8fa0bd;--ok:#00E5A0;--blue:#00A8FF;--warn:#ffb020;--err:#ff5c6c;--wa:#25D366}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 14px 80px}
+header{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+header h1{font-size:22px;margin:0}
+header .sp{flex:1}
+.sub{color:var(--mute);margin:-8px 0 14px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid .wide{grid-column:1/-1}}
+label.f{display:block;font-size:12px;color:var(--mute);margin-bottom:5px}
+input[type=text],input[type=password],input[type=search],select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;font-size:16px}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.chip{background:#1c2740;border:1px solid var(--line);color:var(--ink);padding:7px 11px;border-radius:20px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--blue);color:#04121f;border-color:var(--blue)}
+.opts{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:14px}
+.opts label{display:inline-flex;gap:6px;align-items:center}
+button{border:0;border-radius:11px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+.go{width:100%;margin-top:14px;font-size:17px;background:linear-gradient(90deg,var(--ok),var(--blue));color:#04121f}
+.go:disabled{opacity:.55}
+.ghost{background:#1c2740;color:var(--ink);border:1px solid var(--line);font-size:14px}
+.small{padding:8px 12px;min-height:36px;font-size:13px}
+.hint{color:var(--mute);font-size:12.5px;margin-top:6px}
+#status.err{color:var(--err)}
+#bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:10px;display:none}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),var(--blue));transition:width .3s}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links a{background:var(--card2);border:1px solid var(--line);color:var(--ink);text-decoration:none;padding:9px 12px;border-radius:10px;font-size:13.5px;font-weight:600}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12.5px;color:var(--mute)}
+.stat b{color:var(--ink);font-size:19px;display:block}
+.tools{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+@media(max-width:700px){.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools .wide{grid-column:1/-1}}
+.tools select,.tools input{padding:9px 10px;font-size:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{background:var(--card2);color:var(--mute);border:1px solid var(--line);padding:8px 14px;min-height:38px}
+.tabs button.on{color:#04121f;background:var(--ok);border-color:var(--ok)}
+#map{height:62vh;border-radius:12px;display:none;border:1px solid var(--line)}
+.lead{border-bottom:1px solid var(--line);padding:12px 2px;display:flex;gap:10px}
+.lead .n{color:var(--mute);font-size:12px;width:24px;padding-top:3px;flex:none}
+.lead .b{flex:1}
+.lead .nm{font-weight:700;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:20px;background:#1c2740;color:var(--mute)}
+.tag.g{color:#04121f;background:#7cc4ff}.tag.o{color:#04121f;background:#9be7b5}
+.st-called{background:var(--warn);color:#04121f}.st-interested{background:var(--ok);color:#04121f}.st-no{background:var(--err);color:#fff}
+.lead .ad{color:var(--mute);font-size:13px;margin-top:2px}
+.lead .mt{font-size:12.5px;color:var(--mute);margin-top:3px}
+.lead .bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.lead .bt a,.lead .bt button{font-size:13px;padding:7px 11px;border-radius:8px;text-decoration:none;font-weight:600;min-height:34px}
+.call{background:var(--ok);color:#04121f}.wa{background:var(--wa);color:#04121f}.mp{background:#1c2740;color:var(--ink);border:1px solid var(--line)}
+.lead select{width:auto;padding:6px 8px;font-size:13px;border-radius:8px}
+.lead textarea{min-height:40px;font-size:14px;margin-top:6px;padding:8px}
+.more{width:100%;margin-top:10px}
+details summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:600}
+.hist{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:2000}
+.modal.on{display:flex}
+.modal .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;max-width:520px;width:100%}
+.foot{color:var(--mute);font-size:12px;text-align:center;margin-top:24px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📍 Lead Finder</h1><span class="sp"></span>
+    <button class="ghost small" id="installBtn" style="display:none">📲 App install karo</button>
+  </header>
+  <p class="sub">Category aur pincode daalo, aas-paas ki dukaanon ke naam, phone aur address ek click me.</p>
+
+  <!-- SEARCH -->
+  <div class="card">
+    <div class="grid">
+      <div class="wide">
+        <label class="f" for="category">Kya dhundhna hai? (ek se zyada ho to comma lagao)</label>
+        <input id="category" type="text" placeholder="jaise: RO technician, Plumber" autocomplete="off">
+      </div>
+      <div>
+        <label class="f" for="pincode">Pincode</label>
+        <input id="pincode" type="text" inputmode="numeric" maxlength="6" placeholder="845305" autocomplete="off">
+      </div>
+      <div>
+        <label class="f" for="radius">Kitni doori tak</label>
+        <select id="radius">
+          <option value="5">5 km</option><option value="10">10 km</option><option value="25" selected>25 km</option>
+          <option value="50">50 km</option><option value="100">100 km</option>
+        </select>
+      </div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="hint" id="pinInfo"></div>
+    <div class="opts">
+      <label><input type="checkbox" id="srcG" checked> Google Maps data <span class="hint" id="gNote"></span></label>
+      <label><input type="checkbox" id="srcO" checked> OpenStreetMap (free)</label>
+      <label><input type="checkbox" id="deep"> Deep search (zyada leads)</label>
+    </div>
+    <button class="go" id="goBtn">🔍 Leads nikalo</button>
+    <div id="bar"><i></i></div>
+    <div class="hint" id="status"></div>
+    <div class="hist" id="hist"></div>
+  </div>
+
+  <!-- QUICK LINKS -->
+  <div class="card" id="linkCard" style="display:none">
+    <div style="font-weight:700;margin-bottom:8px">⚡ Ek tap me aur jagah dekho</div>
+    <div class="links" id="links"></div>
+    <div class="hint">Ye links Google Maps, Justdial, IndiaMART aur Sulekha pe isi search ko seedha kholte hain (phone pe app khulega).</div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="card" id="resultCard" style="display:none">
+    <div class="stats">
+      <div class="stat"><b id="sTotal">0</b>Kul leads</div>
+      <div class="stat"><b id="sPhone">0</b>Phone ke saath</div>
+      <div class="stat"><b id="sMob">0</b>Mobile (WhatsApp)</div>
+      <div class="stat"><b id="sInt">0</b>Interested</div>
+    </div>
+    <div class="tools">
+      <input class="wide" id="q" type="search" placeholder="Results me dhundho (naam, area, number)">
+      <select id="sort"><option value="dist">Paas wale pehle</option><option value="rating">Rating zyada</option><option value="reviews">Reviews zyada</option><option value="name">Naam A-Z</option></select>
+      <select id="fPhone"><option value="phone">Sirf phone wale</option><option value="mobile">Sirf mobile</option><option value="all">Sab dikhao</option></select>
+      <select id="fStatus"><option value="">Har status</option><option value="new">Naye</option><option value="called">Call kiya</option><option value="interested">Interested</option><option value="no">Mana kiya</option></select>
+    </div>
+    <div class="actions">
+      <button class="ghost small" id="csvBtn">⬇ Excel / CSV</button>
+      <button class="ghost small" id="vcfBtn">👤 Phone contacts (.vcf)</button>
+      <button class="ghost small" id="copyBtn">📋 Numbers copy</button>
+      <button class="ghost small" id="waBtn">💬 WhatsApp message</button>
+      <button class="ghost small" id="clearBtn">🗑 Sab hatao</button>
+    </div>
+    <div class="tabs"><button id="tList" class="on">📋 List</button><button id="tMap">🗺 Map</button></div>
+    <div id="list"></div>
+    <button class="ghost more" id="moreBtn" style="display:none">Aur dikhao</button>
+    <div id="map"></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <details class="card" id="settings">
+    <summary>⚙ Settings</summary>
+    <p class="hint">Google Maps data ke liye Google API key chahiye (free limit ke andar). Website banane wale ne pehle se key daali ho to kuch karne ki zarurat nahi. Yahan daali key sirf isi phone/laptop me save hoti hai.</p>
+    <input id="apiKey" type="password" placeholder="Google API key (AIza...)" autocomplete="off">
+    <label class="f" for="waTpl" style="margin-top:12px">WhatsApp message ({name} = dukaan ka naam)</label>
+    <textarea id="waTpl"></textarea>
+    <div class="actions" style="margin-top:8px"><button class="ghost small" id="saveSet">Save</button><span class="hint" id="usage"></span></div>
+  </details>
+
+  <p class="foot">Data: Google Maps (Places API), © OpenStreetMap contributors, India Post. Leads ka sahi upyog karein, bina permission spam na karein.</p>
+</div>
+
+<!-- WhatsApp modal -->
+<div class="modal" id="waModal"><div class="box">
+  <div style="font-weight:700;margin-bottom:8px">💬 WhatsApp pe ek-ek karke bhejo</div>
+  <div class="hint" id="waInfo"></div>
+  <div class="actions" style="margin-top:12px">
+    <a class="call" id="waNext" target="_blank" rel="noopener" style="padding:11px 14px;border-radius:10px;text-decoration:none;font-weight:700">Agla bhejo ▶</a>
+    <button class="ghost small" id="waClose">Band karo</button>
+  </div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+'use strict';
+/* =========================================================
+   SETUP: apni Google API key yahan daalo (SETUP.md dekho).
+   Key ko apni website ke address tak "restrict" zaroor karna.
+   ========================================================= */
+const API_KEY = '';
+
+const DAILY_SOFT_LIMIT = 30;       // is device pe roz kitni Google requests (free limit ke andar rehne ke liye)
+const G_FIELDS = ['places.id','places.displayName','places.formattedAddress','places.nationalPhoneNumber',
+  'places.internationalPhoneNumber','places.rating','places.userRatingCount','places.googleMapsUri',
+  'places.websiteUri','places.businessStatus','places.primaryTypeDisplayName','places.location','nextPageToken'].join(',');
+const QUICK = ['RO technician','Plumber','Electrician','AC repair','Mobile shop','Hardware shop','Medical store','Doctor','Kirana store','Beauty parlour','Car repair','Coaching'];
+// OpenStreetMap tags for common categories
+const OSM_MAP = [
+  [/ro\b|water purifier|aquaguard|water/i, ['shop=water','craft=plumber'], 'RO|purifier|aqua|water'],
+  [/plumb/i, ['craft=plumber'], 'plumb|sanitary'],
+  [/electric/i, ['craft=electrician','shop=electrical'], 'electric'],
+  [/ac\b|air condition|hvac|fridge|refrigerat/i, ['craft=hvac','shop=appliance'], 'AC|cool|refrigerat|air'],
+  [/mobile|phone/i, ['shop=mobile_phone'], 'mobile|phone|telecom'],
+  [/hardware/i, ['shop=hardware','shop=doityourself'], 'hardware'],
+  [/medical|pharma|chemist|dawa/i, ['amenity=pharmacy','shop=chemist'], 'medical|pharma|chemist'],
+  [/doctor|clinic|hospital/i, ['amenity=doctors','amenity=clinic','amenity=hospital'], 'clinic|hospital|doctor|dr\\.'],
+  [/kirana|grocer|general store|supermarket/i, ['shop=convenience','shop=supermarket','shop=general'], 'kirana|store|mart|general'],
+  [/beauty|parlou?r|salon|hair/i, ['shop=beauty','shop=hairdresser'], 'beauty|parlou?r|salon'],
+  [/car|bike|motor|garage|auto/i, ['shop=car_repair','shop=motorcycle','shop=car','shop=tyres'], 'motor|auto|garage|car|bike'],
+  [/coaching|school|tuition|institute/i, ['amenity=school','amenity=college','office=educational_institution'], 'coaching|classes|institute|academy|school'],
+  [/hotel|lodge/i, ['tourism=hotel','tourism=guest_house'], 'hotel|lodge|inn'],
+  [/restaurant|dhaba|food|cafe/i, ['amenity=restaurant','amenity=fast_food','amenity=cafe'], 'restaurant|dhaba|hotel|cafe'],
+  [/electronic|tv|computer|laptop/i, ['shop=electronics','shop=computer'], 'electronic|computer'],
+  [/cloth|garment|tailor/i, ['shop=clothes','craft=tailor'], 'cloth|garment|fashion|tailor'],
+  [/bank|atm/i, ['amenity=bank'], 'bank'],
+  [/petrol|fuel/i, ['amenity=fuel'], 'petrol|fuel|filling'],
+];
+
+const $ = id => document.getElementById(id);
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
+};
+let leads = LS.get('lf_leads', []);
+let crm = LS.get('lf_crm', {});              // id -> {s: status, note}
+let center = LS.get('lf_center', null);       // {lat, lng, label}
+let pinCache = {};
+let busy = false, shown = 60, map = null, layer = null, waQueue = [], waIdx = 0, deferredPrompt = null;
+
+// ── init ────────────────────────────────────────────
+const last = LS.get('lf_last', {});
+if (last.category) $('category').value = last.category;
+if (last.pincode) $('pincode').value = last.pincode;
+if (last.radius) $('radius').value = last.radius;
+$('apiKey').value = LS.get('lf_key', '');
+$('waTpl').value = LS.get('lf_wa', 'Namaste {name} ji, hum aapke area me kaam karte hain. Kya aapse 2 minute baat ho sakti hai?');
+$('chips').innerHTML = QUICK.map(q => `<button type="button" class="chip">${q}</button>`).join('');
+$('chips').addEventListener('click', e => {
+  if (!e.target.classList.contains('chip')) return;
+  const cur = $('category').value.split(',').map(s => s.trim()).filter(Boolean);
+  const v = e.target.textContent;
+  const i = cur.findIndex(c => c.toLowerCase() === v.toLowerCase());
+  i >= 0 ? cur.splice(i, 1) : cur.push(v);
+  $('category').value = cur.join(', ');
+  markChips();
+});
+$('category').addEventListener('input', markChips);
+function markChips() {
+  const cur = $('category').value.toLowerCase().split(',').map(s => s.trim());
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', cur.includes(c.textContent.toLowerCase())));
+}
+markChips();
+$('pincode').addEventListener('input', () => { const p = $('pincode').value.trim(); if (/^\d{6}$/.test(p)) { lookupPin(p); updateLinks(); } });
+$('category').addEventListener('change', updateLinks);
+$('goBtn').onclick = run;
+['category','pincode'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') run(); }));
+['q','sort','fPhone','fStatus'].forEach(id => $(id).addEventListener('input', () => { shown = 60; render(); }));
+$('moreBtn').onclick = () => { shown += 60; render(); };
+$('csvBtn').onclick = downloadCSV;
+$('vcfBtn').onclick = downloadVCF;
+$('copyBtn').onclick = copyNumbers;
+$('waBtn').onclick = startWA;
+$('waClose').onclick = () => $('waModal').classList.remove('on');
+$('waNext').onclick = () => setTimeout(nextWA, 300);
+$('clearBtn').onclick = () => { if (confirmBox('Saare leads hata dein? (Call status/notes bache rahenge)')) { leads = []; save(); render(); } };
+$('saveSet').onclick = () => { LS.set('lf_key', $('apiKey').value.trim()); LS.set('lf_wa', $('waTpl').value); $('saveSet').textContent = '✓ Saved'; gNote(); setTimeout(() => $('saveSet').textContent = 'Save', 1500); };
+$('tList').onclick = () => view('list');
+$('tMap').onclick = () => view('map');
+$('list').addEventListener('change', e => {
+  const id = e.target.dataset.id; if (!id) return;
+  crm[id] = crm[id] || {};
+  if (e.target.tagName === 'SELECT') { crm[id].s = e.target.value; LS.set('lf_crm', crm); render(); }
+  else { crm[id].note = e.target.value; LS.set('lf_crm', crm); }
+});
+$('list').addEventListener('click', e => {
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const l = leads.find(x => x.id === a.dataset.id); if (!l) return;
+  if (a.dataset.act === 'call' && !(crm[l.id] && crm[l.id].s)) { crm[l.id] = Object.assign(crm[l.id] || {}, { s: 'called' }); LS.set('lf_crm', crm); setTimeout(render, 500); }
+  if (a.dataset.act === 'copy') { copyText(`${l.name} ${l.phone}`); a.textContent = '✓'; }
+});
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; $('installBtn').style.display = ''; });
+$('installBtn').onclick = async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); deferredPrompt = null; $('installBtn').style.display = 'none'; };
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+gNote(); renderHist(); updateLinks(); render();
+if (/^\d{6}$/.test($('pincode').value.trim())) lookupPin($('pincode').value.trim());
+
+function key() { return API_KEY || LS.get('lf_key', ''); }
+function gNote() { $('gNote').textContent = key() ? '' : '(API key nahi hai, Settings dekho)'; usage(); }
+function today() { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
+function usage(add) {
+  const u = LS.get('lf_usage', {}); if (u.d !== today()) { u.d = today(); u.n = 0; }
+  if (add) { u.n += add; LS.set('lf_usage', u); }
+  $('usage').textContent = `Aaj Google requests: ${u.n}/${DAILY_SOFT_LIMIT}`;
+  return u.n;
+}
+
+// ── pincode → areas + coordinates ───────────────────
+async function lookupPin(pin) {
+  if (pinCache[pin]) return pinCache[pin];
+  $('pinInfo').textContent = 'Pincode check ho raha hai…';
+  const pd = { pin, district: '', state: '', areas: [], lat: null, lng: null };
+  try {
+    const j = await (await fetch('https://api.postalpincode.in/pincode/' + pin)).json();
+    const po = j && j[0] && j[0].PostOffice;
+    if (po && po.length) { pd.district = po[0].District; pd.state = po[0].State; pd.areas = [...new Set(po.map(p => p.Name))]; }
+  } catch (_) {}
+  try {
+    let g = await nominatim(`postalcode=${pin}&country=India`);
+    if (!g && pd.areas.length) g = await nominatim('q=' + encodeURIComponent(`${pd.areas[0]}, ${pd.district}, ${pd.state}, India`));
+    if (!g && pd.district) g = await nominatim('q=' + encodeURIComponent(`${pd.district}, ${pd.state}, India`));
+    if (g) { pd.lat = +g.lat; pd.lng = +g.lon; }
+  } catch (_) {}
+  pinCache[pin] = pd;
+  const where = [pd.district, pd.state].filter(Boolean).join(', ');
+  $('pinInfo').textContent = pd.areas.length || where
+    ? `📍 ${pd.areas.slice(0, 5).join(', ')}${pd.areas.length > 5 ? '…' : ''}${where ? ' — ' + where : ''}${pd.lat ? '' : ' (map location nahi mili)'}`
+    : 'Pincode ki details nahi mili, phir bhi search chalega.';
+  return pd;
+}
+async function nominatim(qs) {
+  const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&${qs}`, { headers: { 'Accept-Language': 'en' } });
+  const j = await r.json(); return j && j[0];
+}
+
+// ── quick links ─────────────────────────────────────
+function updateLinks() {
+  const cats = cats_(); const pin = $('pincode').value.trim();
+  if (!cats.length || !/^\d{6}$/.test(pin)) { $('linkCard').style.display = 'none'; return; }
+  const pd = pinCache[pin] || {}; const city = pd.district || '';
+  const html = cats.map(c => {
+    const enc = encodeURIComponent;
+    const s = [
+      ['Google Maps', `https://www.google.com/maps/search/${enc(c + ' near ' + pin)}`],
+      ['Justdial', `https://www.justdial.com/${enc(slug(city || pin))}/${enc(slug(c))}`],
+      ['IndiaMART', `https://dir.indiamart.com/search.mp?ss=${enc(c)}&cq=${enc(city || pin)}`],
+      ['Sulekha', `https://www.google.com/search?q=${enc(c + ' ' + (city || pin) + ' site:sulekha.com')}`],
+      ['Google', `https://www.google.com/search?q=${enc(c + ' near ' + pin + ' contact number')}`]
+    ];
+    return s.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}: ${esc(c)}</a>`).join('');
+  }).join('');
+  $('links').innerHTML = html; $('linkCard').style.display = '';
+}
+
+// ── main search ─────────────────────────────────────
+function cats_() { return $('category').value.split(',').map(s => s.trim()).filter(Boolean).slice(0, 5); }
+async function run() {
+  if (busy) return;
+  const cats = cats_(), pin = $('pincode').value.trim(), radius = +$('radius').value;
+  if (!cats.length) return status('Pehle likho kya dhundhna hai (jaise RO technician).', true);
+  if (!/^\d{6}$/.test(pin)) return status('Sahi 6 digit ka pincode daalo.', true);
+  const useG = $('srcG').checked && !!key(), useO = $('srcO').checked;
+  if ($('srcG').checked && !key() && !useO) { $('settings').open = true; return status('Google ke liye API key chahiye (Settings), ya OpenStreetMap chuno.', true); }
+  if (!useG && !useO) return status('Kam se kam ek source chuno.', true);
+
+  if ((last.category || '').toLowerCase() !== $('category').value.trim().toLowerCase() || last.pincode !== pin) leads = [];
+  Object.assign(last, { category: $('category').value.trim(), pincode: pin, radius }); LS.set('lf_last', last);
+  addHist(last);
+
+  busy = true; $('goBtn').disabled = true; progress(3);
+  const pd = await lookupPin(pin); updateLinks();
+  if (pd.lat) { center = { lat: pd.lat, lng: pd.lng, label: pin }; LS.set('lf_center', center); }
+  const deep = $('deep').checked; const notes = []; let added = 0;
+
+  // Google
+  if (useG) {
+    const pts = gridPoints(pd, radius, deep);
+    const pages = deep ? 3 : 1;
+    let done = 0; const total = cats.length * pts.length * pages;
+    try {
+      outer: for (const c of cats) for (const p of pts) {
+        let token = '';
+        for (let pg = 0; pg < pages; pg++) {
+          if (usage() >= DAILY_SOFT_LIMIT) { notes.push('aaj ki Google free limit poori, kal phir chalana'); break outer; }
+          status(`Google se dhundh rahe hain: ${c} (${leads.length} leads)…`); progress(5 + 70 * (++done / total));
+          const body = { textQuery: p.area ? `${c} in ${p.area}` : `${c} near ${pin}${pd.district ? ', ' + pd.district : ''}`, pageSize: 20, languageCode: 'en', regionCode: 'IN' };
+          if (p.lat) body.locationBias = { circle: { center: { latitude: p.lat, longitude: p.lng }, radius: Math.min(50000, p.r * 1000) } };
+          if (token) body.pageToken = token;
+          const res = await fetch('https://places.googleapis.com/v1/places:searchText', { method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key(), 'X-Goog-FieldMask': G_FIELDS }, body: JSON.stringify(body) });
+          usage(1);
+          const j = await res.json();
+          if (!res.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + res.status);
+          (j.places || []).forEach(x => { if (addLead(fromGoogle(x, c), pd, radius)) added++; });
+          render(); token = j.nextPageToken; if (!token) break;
+          await sleep(350);
+        }
+      }
+    } catch (e) {
+      const m = String(e.message || e);
+      notes.push('Google: ' + (/quota|exhaust|RESOURCE/i.test(m) ? 'free limit khatam' : /referer|API key|PERMISSION|denied/i.test(m) ? 'API key / restriction galat' : m));
+    }
+  } else if ($('srcG').checked) notes.push('Google skip hua (API key nahi hai)');
+
+  // OpenStreetMap
+  if (useO) {
+    if (!pd.lat) notes.push('OpenStreetMap: pincode ki location nahi mili');
+    else {
+      status(`OpenStreetMap se dhundh rahe hain… (${leads.length} leads)`); progress(80);
+      try {
+        const els = await overpass(cats, pd, Math.min(radius, 50));
+        els.forEach(x => { const l = fromOSM(x, cats); if (l && addLead(l, pd, radius)) added++; });
+      } catch (e) { notes.push('OpenStreetMap busy hai, thodi der baad try karo'); }
+    }
+  }
+  save(); render(); progress(100);
+  setTimeout(() => $('bar').style.display = 'none', 800);
+  status(`✓ Ho gaya: ${added} naye leads mile.` + (notes.length ? ' ⚠ ' + notes.join(' · ') : ''), notes.length && !added);
+  busy = false; $('goBtn').disabled = false;
+}
+
+function gridPoints(pd, r, deep) {
+  if (!pd.lat) return [{ lat: null, r }].concat(deep ? pd.areas.slice(0, 3).map(a => ({ area: `${a}, ${pd.district}`, r })) : []);
+  const pts = [{ lat: pd.lat, lng: pd.lng, r: Math.min(r, 15) }];
+  if (r >= 25 || deep) {
+    const ring = r <= 10 ? r * 0.6 : r * 0.55, n = r >= 50 ? 8 : deep ? 6 : 4;
+    for (let i = 0; i < n; i++) {
+      const a = (2 * Math.PI * i) / n;
+      pts.push({ lat: pd.lat + (ring / 111) * Math.cos(a), lng: pd.lng + (ring / (111 * Math.cos(pd.lat * Math.PI / 180))) * Math.sin(a), r: Math.max(5, r * 0.45) });
+    }
+  }
+  return pts;
+}
+
+async function overpass(cats, pd, rKm) {
+  const parts = []; const R = Math.round(rKm * 1000); const around = `(around:${R},${pd.lat},${pd.lng})`;
+  cats.forEach(c => {
+    let tags = [], rx = c.split(/\s+/).filter(w => w.length > 2).map(w => w.replace(/[^\w]/g, '')).join('|') || c;
+    OSM_MAP.forEach(([re, t, n]) => { if (re.test(c)) { tags = tags.concat(t); rx += '|' + n; } });
+    tags.forEach(t => { const [k, v] = t.split('='); parts.push(`nwr["${k}"="${v}"]${around};`); });
+    parts.push(`nwr["name"~"${rx.replace(/"/g, '')}",i]["shop"]${around};`, `nwr["name"~"${rx.replace(/"/g, '')}",i]["craft"]${around};`,
+               `nwr["name"~"${rx.replace(/"/g, '')}",i]["amenity"]${around};`, `nwr["name"~"${rx.replace(/"/g, '')}",i]["office"]${around};`);
+  });
+  const q = `[out:json][timeout:40];(${parts.join('')});out center tags 400;`;
+  const hosts = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+  for (const h of hosts) {
+    try {
+      const r = await fetch(h, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+      if (r.ok) return (await r.json()).elements || [];
+    } catch (_) {}
+  }
+  throw new Error('overpass');
+}
+
+function fromGoogle(p, cat) {
+  if (p.businessStatus === 'CLOSED_PERMANENTLY') return null;
+  return { id: 'g_' + p.id, src: 'Google', cat, name: (p.displayName && p.displayName.text) || '',
+    phone: p.nationalPhoneNumber || p.internationalPhoneNumber || '', intl: p.internationalPhoneNumber || '',
+    address: p.formattedAddress || '', type: (p.primaryTypeDisplayName && p.primaryTypeDisplayName.text) || '',
+    rating: p.rating || 0, reviews: p.userRatingCount || 0, website: p.websiteUri || '', maps: p.googleMapsUri || '',
+    lat: p.location && p.location.latitude, lng: p.location && p.location.longitude };
+}
+function fromOSM(x, cats) {
+  const t = x.tags || {}; if (!t.name) return null;
+  const lat = x.lat || (x.center && x.center.lat), lng = x.lon || (x.center && x.center.lon);
+  const phone = (t.phone || t['contact:phone'] || t.mobile || t['contact:mobile'] || '').split(/[;,]/)[0].trim();
+  const addr = [t['addr:housenumber'], t['addr:street'], t['addr:place'] || t['addr:suburb'], t['addr:city'] || t['addr:district'], t['addr:postcode']].filter(Boolean).join(', ');
+  return { id: 'o_' + x.type + x.id, src: 'OSM', cat: cats.join(', '), name: t.name, phone, intl: '', address: addr,
+    type: (t.shop || t.craft || t.amenity || t.office || '').replace(/_/g, ' '), rating: 0, reviews: 0,
+    website: t.website || t['contact:website'] || '', maps: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`, lat, lng };
+}
+
+function addLead(l, pd, radius) {
+  if (!l || !l.name) return false;
+  if (l.lat && pd.lat) { l.dist = haversine(pd.lat, pd.lng, l.lat, l.lng); if (l.dist > radius * 1.15) return false; }
+  if (leads.some(x => x.id === l.id)) return false;
+  const d = digits(l.phone);
+  const dup = leads.find(x => (d.length >= 8 && digits(x.phone) === d) || (norm(x.name) === norm(l.name) && x.lat && l.lat && haversine(x.lat, x.lng, l.lat, l.lng) < 0.3));
+  if (dup) { // merge
+    if (!dup.phone && l.phone) { dup.phone = l.phone; dup.intl = l.intl; }
+    if (!dup.address && l.address) dup.address = l.address;
+    if (!dup.src.includes(l.src)) dup.src += '+' + l.src;
+    return false;
+  }
+  leads.push(l); return true;
+}
+
+// ── render ──────────────────────────────────────────
+function filtered() {
+  const q = $('q').value.trim().toLowerCase(), fp = $('fPhone').value, fs = $('fStatus').value, s = $('sort').value;
+  let r = leads.filter(l => {
+    if (fp === 'phone' && digits(l.phone).length < 8) return false;
+    if (fp === 'mobile' && !waNumber(l)) return false;
+    const st = (crm[l.id] && crm[l.id].s) || 'new';
+    if (fs && st !== fs) return false;
+    if (q && !(l.name + ' ' + l.address + ' ' + l.phone + ' ' + l.type).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const by = { dist: (a, b) => (a.dist ?? 1e9) - (b.dist ?? 1e9), rating: (a, b) => b.rating - a.rating || b.reviews - a.reviews,
+               reviews: (a, b) => b.reviews - a.reviews, name: (a, b) => a.name.localeCompare(b.name) };
+  return r.sort(by[s]);
+}
+function render() {
+  $('resultCard').style.display = leads.length ? '' : 'none';
+  $('sTotal').textContent = leads.length;
+  $('sPhone').textContent = leads.filter(l => digits(l.phone).length >= 8).length;
+  $('sMob').textContent = leads.filter(l => waNumber(l)).length;
+  $('sInt').textContent = leads.filter(l => crm[l.id] && crm[l.id].s === 'interested').length;
+  const rows = filtered();
+  const ST = { new: 'Naya', called: 'Call kiya', interested: 'Interested', no: 'Mana kiya' };
+  $('list').innerHTML = rows.slice(0, shown).map((l, i) => {
+    const c = crm[l.id] || {}, st = c.s || 'new', wa = waNumber(l);
+    const tel = (l.intl || l.phone).replace(/[^\d+]/g, '');
+    const meta = [l.phone ? '📞 ' + l.phone : 'Phone nahi', l.dist != null ? l.dist.toFixed(1) + ' km' : '', l.type, l.rating ? `⭐ ${l.rating} (${l.reviews})` : ''].filter(Boolean).join(' · ');
+    return `<div class="lead"><div class="n">${i + 1}</div><div class="b">
+      <div class="nm">${esc(l.name)} ${l.src.split('+').map(s => `<span class="tag ${s === 'Google' ? 'g' : 'o'}">${s === 'OSM' ? 'OpenStreetMap' : s}</span>`).join('')}
+        ${st !== 'new' ? `<span class="tag st-${st}">${ST[st]}</span>` : ''}</div>
+      <div class="ad">${esc(l.address)}</div><div class="mt">${esc(meta)}</div>
+      <div class="bt">
+        ${l.phone ? `<a class="call" href="tel:${esc(tel)}" data-act="call" data-id="${esc(l.id)}">📞 Call</a>` : ''}
+        ${wa ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(waText(l))}">WhatsApp</a>` : ''}
+        ${l.maps ? `<a class="mp" target="_blank" rel="noopener" href="${esc(l.maps)}">🗺 Map</a>` : ''}
+        ${l.website ? `<a class="mp" target="_blank" rel="noopener" href="${esc(l.website)}">🌐 Website</a>` : ''}
+        ${l.phone ? `<button class="mp" data-act="copy" data-id="${esc(l.id)}">📋</button>` : ''}
+        <select data-id="${esc(l.id)}" aria-label="Status">${Object.entries(ST).map(([k, v]) => `<option value="${k}"${k === st ? ' selected' : ''}>${v}</option>`).join('')}</select>
+      </div>
+      <textarea data-id="${esc(l.id)}" placeholder="Note likho (jaise: kal call karna)">${esc(c.note || '')}</textarea>
+    </div></div>`;
+  }).join('') || '<p class="hint">Is filter me koi lead nahi. Filter badal ke dekho.</p>';
+  $('moreBtn').style.display = rows.length > shown ? '' : 'none';
+  $('moreBtn').textContent = `Aur dikhao (${rows.length - shown} baaki)`;
+  if (map && $('map').style.display !== 'none') drawMap(rows);
+}
+function view(v) {
+  $('tList').classList.toggle('on', v === 'list'); $('tMap').classList.toggle('on', v === 'map');
+  $('list').style.display = v === 'list' ? '' : 'none'; $('map').style.display = v === 'map' ? 'block' : 'none';
+  $('moreBtn').style.display = v === 'list' && filtered().length > shown ? '' : 'none';
+  if (v === 'map') {
+    if (!window.L) { $('map').textContent = 'Map load nahi hua (internet check karo).'; return; }
+    if (!map) { map = L.map('map'); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map); layer = L.layerGroup().addTo(map); }
+    setTimeout(() => { map.invalidateSize(); drawMap(filtered()); }, 50);
+  }
+}
+function drawMap(rows) {
+  layer.clearLayers(); const pts = [];
+  if (center) { L.circleMarker([center.lat, center.lng], { radius: 9, color: '#ffb020', fillOpacity: .9 }).bindPopup('Pincode ' + esc(center.label)).addTo(layer); pts.push([center.lat, center.lng]); }
+  rows.forEach(l => {
+    if (!l.lat) return; pts.push([l.lat, l.lng]);
+    const col = l.phone ? '#00E5A0' : '#8fa0bd';
+    L.circleMarker([l.lat, l.lng], { radius: 7, color: col, fillOpacity: .85 })
+      .bindPopup(`<b>${esc(l.name)}</b><br>${esc(l.address)}<br>${l.phone ? `<a href="tel:${esc(l.phone.replace(/[^\d+]/g, ''))}">📞 ${esc(l.phone)}</a>` : 'Phone nahi'}`).addTo(layer);
+  });
+  if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 14 }); else map.setView([22.5, 79], 5);
+}
+
+// ── exports ─────────────────────────────────────────
+function fileName(ext) { return `leads_${(last.category || 'all').replace(/\W+/g, '_')}_${last.pincode || ''}.${ext}`; }
+function download(name, text, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function downloadCSV() {
+  const rows = filtered(); if (!rows.length) return;
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const head = ['Name', 'Phone', 'WhatsApp', 'Address', 'Distance km', 'Type', 'Rating', 'Reviews', 'Website', 'Map', 'Source', 'Status', 'Note'];
+  const lines = [head.map(q).join(',')].concat(rows.map(l => [l.name, l.phone, waNumber(l), l.address, l.dist != null ? l.dist.toFixed(1) : '', l.type,
+    l.rating || '', l.reviews || '', l.website, l.maps, l.src, (crm[l.id] && crm[l.id].s) || 'new', (crm[l.id] && crm[l.id].note) || ''].map(q).join(',')));
+  download(fileName('csv'), '\ufeff' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+}
+function downloadVCF() {
+  const rows = filtered().filter(l => l.phone); if (!rows.length) return;
+  const v = rows.map(l => ['BEGIN:VCARD', 'VERSION:3.0', `FN:${vc(l.name)}${last.category ? ' (' + vc(last.category.split(',')[0]) + ')' : ''}`,
+    `TEL;TYPE=WORK:${(l.intl || l.phone).replace(/[^\d+]/g, '')}`, l.address ? `ADR;TYPE=WORK:;;${vc(l.address)};;;;` : '', `NOTE:Lead Finder ${vc(last.pincode || '')}`, 'END:VCARD'].filter(Boolean).join('\r\n')).join('\r\n');
+  download(fileName('vcf'), v, 'text/vcard');
+}
+function vc(s) { return String(s).replace(/([,;\\])/g, '\\$1').replace(/\n/g, ' '); }
+function copyNumbers() {
+  copyText(filtered().filter(l => l.phone).map(l => `${l.name}\t${l.phone}`).join('\n'));
+  $('copyBtn').textContent = '✓ Copy ho gaya'; setTimeout(() => $('copyBtn').textContent = '📋 Numbers copy', 1800);
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); }
+  catch (_) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (_) {} ta.remove(); }
+}
+
+// ── WhatsApp one-by-one ─────────────────────────────
+function waText(l) { return ($('waTpl').value || '').replace(/\{name\}/g, l.name); }
+function startWA() {
+  waQueue = filtered().filter(l => waNumber(l) && !(crm[l.id] && crm[l.id].wa)); waIdx = 0;
+  if (!waQueue.length) { status('WhatsApp ke liye koi naya mobile number nahi bacha.', true); return; }
+  $('waModal').classList.add('on'); prepWA();
+}
+function prepWA() {
+  const l = waQueue[waIdx];
+  if (!l) { $('waInfo').textContent = '✓ Sab ko bhej diya!'; $('waNext').style.display = 'none'; return; }
+  $('waNext').style.display = ''; $('waNext').href = `https://wa.me/${waNumber(l)}?text=${encodeURIComponent(waText(l))}`;
+  $('waInfo').textContent = `${waIdx + 1}/${waQueue.length}: ${l.name} (${l.phone}). "Agla bhejo" dabao, WhatsApp khulega, wahan Send dabao, phir yahan wapas aao.`;
+}
+function nextWA() { const l = waQueue[waIdx]; if (l) { crm[l.id] = Object.assign(crm[l.id] || {}, { wa: 1 }); LS.set('lf_crm', crm); } waIdx++; prepWA(); }
+
+// ── history ─────────────────────────────────────────
+function addHist(s) {
+  let h = LS.get('lf_hist', []).filter(x => !(x.category === s.category && x.pincode === s.pincode));
+  h.unshift({ category: s.category, pincode: s.pincode, radius: s.radius }); LS.set('lf_hist', h.slice(0, 8)); renderHist();
+}
+function renderHist() {
+  const h = LS.get('lf_hist', []);
+  $('hist').innerHTML = h.length ? '<span class="hint">Pichhle search:</span>' + h.map((x, i) => `<button class="chip" data-h="${i}">${esc(x.category)} · ${esc(x.pincode)}</button>`).join('') : '';
+  $('hist').onclick = e => { const i = e.target.dataset.h; if (i == null) return; const x = h[i]; $('category').value = x.category; $('pincode').value = x.pincode; $('radius').value = x.radius || 25; markChips(); lookupPin(x.pincode).then(updateLinks); };
+}
+
+// ── helpers ─────────────────────────────────────────
+function save() { LS.set('lf_leads', leads); }
+function status(t, err) { $('status').textContent = t; $('status').className = err ? 'hint err' : 'hint'; }
+function progress(p) { $('bar').style.display = 'block'; $('bar').firstElementChild.style.width = p + '%'; }
+function digits(p) { let d = String(p || '').replace(/\D/g, ''); if (d.length > 10 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d[0] === '0') d = d.slice(1); return d; }
+function waNumber(l) {
+  const d = digits(l.intl || l.phone); if (!/^[6-9]\d{9}$/.test(d)) return '';
+  // Google formats mobiles as "+91 98765 43210" / "098765 43210"; landlines (e.g. "06255 222333") look different
+  if (String(l.src).includes('Google')) { const f = (l.intl || l.phone).trim(); if (!/^(\+91 |0)?[6-9]\d{4} \d{5}$/.test(f)) return ''; }
+  return '91' + d;
+}
+function norm(s) { return String(s).toLowerCase().replace(/[^a-z0-9]/g, ''); }
+function haversine(a, b, c, d) { const R = 6371, r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
+function slug(s) { return String(s).trim().split(/\s+/).map(w => w[0].toUpperCase() + w.slice(1)).join('-'); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+function confirmBox(m) { try { return window.confirm(m); } catch (_) { return true; } }
+}
+</script>
+</body>
+</html>
